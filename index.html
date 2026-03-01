@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Dashboard - Task Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='90' fill='%232563eb'>✓</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>📋 TaskHub</h2>
+        <p>Productivity Tool</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#dashboard" class="sidebar-link active" data-section="dashboard">
+            <span>📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#tasks" class="sidebar-link" data-section="tasks">
+            <span>✓</span>
+            <span>All Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a href="#completed" class="sidebar-link" data-section="completed">
+            <span>✔</span>
+            <span>Completed</span>
+          </a>
+        </li>
+        <li>
+          <a href="#pending" class="sidebar-link" data-section="pending">
+            <span>⏳</span>
+            <span>Pending</span>
+          </a>
+        </li>
+        <li>
+          <a href="#analytics" class="sidebar-link" data-section="analytics">
+            <span>📈</span>
+            <span>Analytics</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-danger" style="width: 100%;">
+          🚪 Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Navbar -->
+      <nav class="navbar">
+        <div class="navbar-left">
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="navbar-right">
+          <div class="navbar-date" id="currentDate"></div>
+          <button id="darkModeToggle" class="theme-toggle" title="Toggle dark mode">
+            🌙
+          </button>
+          <div class="navbar-user">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <span id="userName">User</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Dashboard Content -->
+      <div class="dashboard-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="section">
+          <div class="dashboard-grid" id="statsGrid">
+            <div class="stat-card primary">
+              <div class="stat-value" id="totalTasksCount">0</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-value" id="completedTasksCount">0</div>
+              <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card warning">
+              <div class="stat-value" id="pendingTasksCount">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card primary">
+              <div class="stat-value" id="completionPercentage">0%</div>
+              <div class="stat-label">Completion Rate</div>
+              <div class="progress-bar">
+                <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Add Task -->
+          <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+              <h3>Quick Add Task</h3>
+            </div>
+            <div class="card-body">
+              <form id="quickAddForm" class="quick-add-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: flex-end;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label for="quickTaskTitle">Task Title</label>
+                    <input type="text" id="quickTaskTitle" placeholder="Enter task title..." required>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label for="quickTaskPriority">Priority</label>
+                    <select id="quickTaskPriority">
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">+ Add Task</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Recent Tasks -->
+          <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+              <h3>Recent Tasks</h3>
+              <button id="viewAllTasksBtn" class="btn btn-outline btn-sm">View All</button>
+            </div>
+            <div class="card-body" id="recentTasksContainer">
+              <div class="empty-state">
+                <div class="empty-state-icon">📝</div>
+                <p>No tasks yet. Create one to get started!</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- All Tasks Section -->
+        <section id="tasks-section" class="section hidden">
+          <div class="tasks-section">
+            <div class="section-header">
+              <h3>All Tasks</h3>
+              <div class="controls">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="taskSearch" placeholder="Search tasks..." class="search-input">
+                </div>
+                <div class="filter-group">
+                  <select id="priorityFilter" class="filter-select">
+                    <option value="">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                  <select id="statusFilter" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                  <select id="sortFilter" class="filter-select">
+                    <option value="">Sort By</option>
+                    <option value="date-new">Date (Newest)</option>
+                    <option value="date-old">Date (Oldest)</option>
+                    <option value="priority-high">Priority (High)</option>
+                    <option value="priority-low">Priority (Low)</option>
+                  </select>
+                  <button id="addTaskBtn" class="btn btn-primary">+ New Task</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="allTasksContainer" class="tasks-list">
+              <div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <p>No tasks found. Create one to get started!</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Completed Tasks Section -->
+        <section id="completed-section" class="section hidden">
+          <div class="tasks-section">
+            <div class="section-header">
+              <h3>Completed Tasks</h3>
+              <div class="controls">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="completedSearch" placeholder="Search tasks..." class="search-input">
+                </div>
+              </div>
+            </div>
+
+            <div id="completedTasksContainer" class="tasks-list">
+              <div class="empty-state">
+                <div class="empty-state-icon">✨</div>
+                <p>No completed tasks yet. Complete one to celebrate!</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pending Tasks Section -->
+        <section id="pending-section" class="section hidden">
+          <div class="tasks-section">
+            <div class="section-header">
+              <h3>Pending Tasks</h3>
+              <div class="controls">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="pendingSearch" placeholder="Search tasks..." class="search-input">
+                </div>
+              </div>
+            </div>
+
+            <div id="pendingTasksContainer" class="tasks-list">
+              <div class="empty-state">
+                <div class="empty-state-icon">✓</div>
+                <p>All caught up! No pending tasks.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics-section" class="section hidden">
+          <div class="dashboard-grid">
+            <div class="stat-card primary">
+              <div class="stat-value" id="analyticsTotal">0</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-value" id="analyticsCompleted">0</div>
+              <div class="stat-label">Completed Tasks</div>
+            </div>
+            <div class="stat-card warning">
+              <div class="stat-value" id="analyticsPending">0</div>
+              <div class="stat-label">Pending Tasks</div>
+            </div>
+            <div class="stat-card primary">
+              <div class="stat-value" id="analyticsCompletion">0%</div>
+              <div class="stat-label">Completion Rate</div>
+              <div class="progress-bar">
+                <div class="progress-bar-fill" id="analyticsProgressBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+              <h3>Tasks by Priority</h3>
+            </div>
+            <div class="card-body">
+              <canvas id="priorityChart" style="max-height: 300px;"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+              <h3>Task Status Distribution</h3>
+            </div>
+            <div class="card-body">
+              <canvas id="statusChart" style="max-height: 300px;"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+              <h3>Tasks by Priority (Detailed)</h3>
+            </div>
+            <div class="card-body" id="priorityBreakdown">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                <div>
+                  <div style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 0.5rem;">High Priority</div>
+                  <div style="font-size: 2rem; font-weight: 700; color: var(--danger-color);" id="highCount">0</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 0.5rem;">Medium Priority</div>
+                  <div style="font-size: 2rem; font-weight: 700; color: var(--warning-color);" id="mediumCount">0</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 0.5rem;">Low Priority</div>
+                  <div style="font-size: 2rem; font-weight: 700; color: var(--success-color);" id="lowCount">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer -->
+      <footer style="text-align: center; padding: 1.5rem; color: var(--text-light); border-top: 1px solid var(--border-color); font-size: 0.9rem;">
+        <p>© 2026 TaskHub. All rights reserved. Built with 💙 for productivity.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div id="taskModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Task</h2>
+        <button type="button" class="modal-close" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="taskForm">
+          <div class="form-group">
+            <label for="taskTitle">Task Title *</label>
+            <input type="text" id="taskTitle" placeholder="Enter task title..." required>
+            <div class="form-error" id="taskTitleError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDescription">Description</label>
+            <textarea id="taskDescription" placeholder="Enter task description..."></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label for="taskPriority">Priority *</label>
+              <select id="taskPriority" required>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="taskDueDate">Due Date</label>
+              <input type="date" id="taskDueDate">
+              <div class="form-error" id="dueDateError"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelTaskBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>Delete Task?</h2>
+        <button type="button" class="modal-close" id="closeDeleteModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete this task? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/analytics.js"></script>
+</body>
+</html>
